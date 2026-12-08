@@ -1,0 +1,25 @@
+// File with team details and who did which part of the code
+SECTION:31,32
+
+OOP Assignment3    Dr.Mohammad EL-Raml
+
+ZIP_FILE:      CS213_A3_Part1_S31_s32_20251075_20251153_20251182_20251510.zip
+
+ID1:           20251075
+NAME1:         Basmala  walid
+FILES1:        #9 Numerical Tic-Tac-Toe
+
+ID2:           20251153
+NAME2:         Rewaa hossam
+FILES2:        #11 Infinity Tic-Tac-Toe
+
+ID3:           20251182
+NAME3:         Sara Elsayed
+FILES3:        menu 
+
+ID4:           20251510
+NAME4:         Yasmine Ramadan
+FILES4:        #11 Infinity Tic-Tac-Toe
+
+GITHUB:        https://github.com/rewaahossam2007-glitch/Assignmemt3_OOP
+

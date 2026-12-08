@@ -1,14 +1,7 @@
-#include <iostream>
-#include "Menu.h"
-
-using namespace std;
+#include "menu.h"
 
 int main() {
-    cout << "---------------------------------------\n";
-    cout << "      Board Game Framework (CS213)    \n";
-    cout << "----------------------------------------\n\n";
-
-    Menu menu;
-    menu.run();
+    Menu m;
+    m.run();
     return 0;
 }

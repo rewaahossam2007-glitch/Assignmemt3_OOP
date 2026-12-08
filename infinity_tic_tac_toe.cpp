@@ -34,7 +34,6 @@ bool InfinityBoard::lineWinsFor(int r, int c, char sym) const {
         return false;
     }
 
-
     const_cast<InfinityBoard*>(this)->board[r][c] = sym;
     bool win = checkRows(sym) || checkCols(sym) || checkDiags(sym);
     const_cast<InfinityBoard*>(this)->board[r][c] = emptySign;
@@ -105,25 +104,29 @@ optional<bgf::Move<char>> SmartBot::choose_move() {
         return nullopt;
     }
 
+   
     for (const auto& m : moves) {
         if (infBoard->lineWinsFor(m.get_x(), m.get_y(), me)) {
             return m;
         }
     }
 
+   
     for (const auto& m : moves) {
         if (infBoard->lineWinsFor(m.get_x(), m.get_y(), opp)) {
             return m;
         }
     }
 
+   
     for (const auto& m : moves) {
         if (m.get_x() == 1 && m.get_y() == 1) {
             return m;
         }
     }
 
-      return moves[0];
+  
+    return moves[0];
 }
 
 InfinityUI::InfinityUI() : bgf::ConsoleUI<char>(3) {}
