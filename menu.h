@@ -7,13 +7,14 @@
 
 class Menu {
 public:
-    Menu()=default;
+    Menu() = default;
     void run();
-    
+
 private:
-    void display()const;
-    int get_choice()const;
+    void display() const;
+    int get_choice() const;
     void start_numerical();
     void start_infinity();
 };
+
 #endif

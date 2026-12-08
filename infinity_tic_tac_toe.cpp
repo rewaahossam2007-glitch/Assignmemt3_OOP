@@ -1,5 +1,6 @@
 #include "infinity_tic_tac_toe.h"
 #include <iostream>
+#include <limits>
 
 using namespace std;
 
@@ -88,68 +89,36 @@ vector<bgf::Move<char>> InfinityBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
-SmartBot::SmartBot(string name, char sym)
-    : bgf::Player<char>(name, sym, bgf::PlayerType::AI) {}
-
-optional<bgf::Move<char>> SmartBot::choose_move() {
-    const auto* infBoard = dynamic_cast<const InfinityBoard*>(boardPtr);
-    if (!infBoard) {
-        return nullopt;
-    }
-
-    char me = get_symbol();
-    char opp = (me == 'X') ? 'O' : 'X';
-    vector<bgf::Move<char>> moves = infBoard->get_valid_moves(me);
-    if (moves.empty()) {
-        return nullopt;
-    }
-
-   
-    for (const auto& m : moves) {
-        if (infBoard->lineWinsFor(m.get_x(), m.get_y(), me)) {
-            return m;
-        }
-    }
-
-   
-    for (const auto& m : moves) {
-        if (infBoard->lineWinsFor(m.get_x(), m.get_y(), opp)) {
-            return m;
-        }
-    }
-
-   
-    for (const auto& m : moves) {
-        if (m.get_x() == 1 && m.get_y() == 1) {
-            return m;
-        }
-    }
-
-  
-    return moves[0];
-}
-
 InfinityUI::InfinityUI() : bgf::ConsoleUI<char>(3) {}
 
 array<shared_ptr<bgf::Player<char>>, 2> InfinityUI::setup_players() {
     array<shared_ptr<bgf::Player<char>>, 2> players;
 
+    auto choose_human_or_random = [](const string& label) -> bgf::PlayerType {
+        cout << "Choose " << label << " type:\n"
+             << "1. Human\n"
+             << "2. Random Computer\n> ";
+        int choice = 1;
+        while (!(cin >> choice) || (choice != 1 && choice != 2)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid choice. Enter 1 or 2: ";
+        }
+        return (choice == 2) ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
+    };
+
     string name1 = prompt_player_name("Player 1 (X)");
-    bgf::PlayerType type1 = prompt_player_type("Player 1 (X)");
+    bgf::PlayerType type1 = choose_human_or_random("Player 1 (X)");
     if (type1 == bgf::PlayerType::RANDOM) {
         players[0] = make_shared<bgf::RandomPlayer<char>>(name1, 'X');
-    } else if (type1 == bgf::PlayerType::AI) {
-        players[0] = make_shared<SmartBot>(name1, 'X');
     } else {
         players[0] = make_shared<bgf::Player<char>>(name1, 'X', bgf::PlayerType::HUMAN);
     }
 
     string name2 = prompt_player_name("Player 2 (O)");
-    bgf::PlayerType type2 = prompt_player_type("Player 2 (O)");
+    bgf::PlayerType type2 = choose_human_or_random("Player 2 (O)");
     if (type2 == bgf::PlayerType::RANDOM) {
         players[1] = make_shared<bgf::RandomPlayer<char>>(name2, 'O');
-    } else if (type2 == bgf::PlayerType::AI) {
-        players[1] = make_shared<SmartBot>(name2, 'O');
     } else {
         players[1] = make_shared<bgf::Player<char>>(name2, 'O', bgf::PlayerType::HUMAN);
     }

@@ -26,12 +26,6 @@ public:
     bool lineWinsFor(int r, int c, char sym) const;
 };
 
-class SmartBot : public bgf::Player<char> {
-public:
-    SmartBot(string name, char sym);
-    optional<bgf::Move<char>> choose_move() override;
-};
-
 class InfinityUI : public bgf::ConsoleUI<char> {
 public:
     InfinityUI();

@@ -65,6 +65,7 @@ bool Numerical_Tic_Tac_Toe_Board::undo_move(const bgf::Move<int>& move) {
 }
 
 bool Numerical_Tic_Tac_Toe_Board::is_win(const bgf::Player<int>& player) const {
+    (void)player;
     auto line_is_15 = [&](int a, int b, int c) -> bool {
         return a != BLANK && b != BLANK && c != BLANK && (a + b + c == 15);
     };
@@ -129,83 +130,6 @@ Numerical_Tic_Tac_Toe_Player::Numerical_Tic_Tac_Toe_Player(
     : bgf::Player<int>(std::move(name), symbol, type) {
 }
 
-// ==================== NumericalMinimaxPlayer ====================
-
-int NumericalMinimaxPlayer::opponent_symbol() const {
-    return (this->symbol == 1) ? 2 : 1;
-}
-
-int NumericalMinimaxPlayer::minimax(bgf::Board<int>& sim_board, int depth, bool is_maximizing) const {
-    bgf::Player<int> probe(this->name, this->symbol, bgf::PlayerType::AI);
-
-    if (sim_board.is_win(probe)) {
-        // لو is_maximizing == true يعني الخصم لسه لاعب وكسب؛ لو false يبقى إحنا اللي كسبنا
-        return is_maximizing ? (depth - 10) : (10 - depth);
-    }
-
-    if (sim_board.is_draw(probe)) {
-        return 0;
-    }
-
-    // حد أقصى للعمق عشان الاستجابة تفضل سريعة في أول اللعبة
-    if (depth >= 5) {
-        return 0;
-    }
-
-    auto valid_moves = sim_board.get_valid_moves(this->symbol);
-    if (valid_moves.empty()) {
-        return 0;
-    }
-
-    if (is_maximizing) {
-        int best = std::numeric_limits<int>::min();
-        for (const auto& move : valid_moves) {
-            if (sim_board.update_board(move)) {
-                best = std::max(best, minimax(sim_board, depth + 1, false));
-                sim_board.undo_move(move);
-            }
-        }
-        return best;
-    } else {
-        int best = std::numeric_limits<int>::max();
-        for (const auto& move : valid_moves) {
-            if (sim_board.update_board(move)) {
-                best = std::min(best, minimax(sim_board, depth + 1, true));
-                sim_board.undo_move(move);
-            }
-        }
-        return best;
-    }
-}
-
-std::optional<bgf::Move<int>> NumericalMinimaxPlayer::choose_move() {
-    const bgf::Board<int>* board = this->get_board_ptr();
-    if (!board) return std::nullopt;
-
-    auto sim_board = board->clone();
-    if (!sim_board) return std::nullopt;
-
-    auto candidates = sim_board->get_valid_moves(this->symbol);
-    if (candidates.empty()) return std::nullopt;
-
-    int best_score = std::numeric_limits<int>::min();
-    std::optional<bgf::Move<int>> best_move = std::nullopt;
-
-    for (const auto& move : candidates) {
-        if (sim_board->update_board(move)) {
-            int score = minimax(*sim_board, 0, false);
-            sim_board->undo_move(move);
-
-            if (score > best_score) {
-                best_score = score;
-                best_move = move;
-            }
-        }
-    }
-
-    return best_move;
-}
-
 // ==================== NumericalConsoleUI ====================
 
 Numerical_Tic_Tac_ToeConsoleUI::Numerical_Tic_Tac_ToeConsoleUI()
@@ -215,17 +139,22 @@ Numerical_Tic_Tac_ToeConsoleUI::Numerical_Tic_Tac_ToeConsoleUI()
 std::array<std::shared_ptr<bgf::Player<int>>, 2> Numerical_Tic_Tac_ToeConsoleUI::setup_players() {
     auto create_player = [this](const std::string& label, int symbol) -> std::shared_ptr<bgf::Player<int>> {
         std::string name = prompt_player_name(label);
-        bgf::PlayerType type = prompt_player_type(label);
 
-        switch (type) {
-        case bgf::PlayerType::RANDOM:
-            return std::make_shared<bgf::RandomPlayer<int>>(name, symbol);
-        case bgf::PlayerType::AI:
-            return std::make_shared<NumericalMinimaxPlayer>(name, symbol);
-        case bgf::PlayerType::HUMAN:
-        default:
-            return std::make_shared<bgf::Player<int>>(name, symbol, bgf::PlayerType::HUMAN);
+        std::cout << "Choose " << label << " type:\n"
+                  << "1. Human\n"
+                  << "2. Random Computer\n> ";
+
+        int choice = 1;
+        while (!(std::cin >> choice) || (choice != 1 && choice != 2)) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid choice. Enter 1 or 2: ";
         }
+
+        if (choice == 2) {
+            return std::make_shared<bgf::RandomPlayer<int>>(name, symbol);
+        }
+        return std::make_shared<bgf::Player<int>>(name, symbol, bgf::PlayerType::HUMAN);
     };
 
     return {

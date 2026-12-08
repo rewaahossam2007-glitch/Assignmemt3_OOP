@@ -27,18 +27,6 @@ public:
     Numerical_Tic_Tac_Toe_Player(std::string name, int symbol, bgf::PlayerType type);
 };
 
-class NumericalMinimaxPlayer : public Numerical_Tic_Tac_Toe_Player {
-private:
-    int opponent_symbol() const;
-    int minimax(bgf::Board<int>& sim_board, int depth, bool is_maximizing) const;
-
-public:
-    NumericalMinimaxPlayer(std::string name, int symbol)
-        : Numerical_Tic_Tac_Toe_Player(std::move(name), symbol, bgf::PlayerType::AI) {}
-
-    std::optional<bgf::Move<int>> choose_move() override;
-};
-
 class Numerical_Tic_Tac_ToeConsoleUI : public bgf::ConsoleUI<int> {
 public:
     Numerical_Tic_Tac_ToeConsoleUI();
