@@ -34,7 +34,7 @@ bool InfinityBoard::lineWinsFor(int r, int c, char sym) const {
         return false;
     }
 
-    // نجرب نحط الرمز مؤقتاً ونشوف هل يعمل 3 متتاليين، ثم نرجعه فاضي
+
     const_cast<InfinityBoard*>(this)->board[r][c] = sym;
     bool win = checkRows(sym) || checkCols(sym) || checkDiags(sym);
     const_cast<InfinityBoard*>(this)->board[r][c] = emptySign;
@@ -105,29 +105,25 @@ optional<bgf::Move<char>> SmartBot::choose_move() {
         return nullopt;
     }
 
-    // 1. لو في حركة تكسبني فوراً العبها
     for (const auto& m : moves) {
         if (infBoard->lineWinsFor(m.get_x(), m.get_y(), me)) {
             return m;
         }
     }
 
-    // 2. لو الخصم عنده حركة فوز فورية اقفلها عليه
     for (const auto& m : moves) {
         if (infBoard->lineWinsFor(m.get_x(), m.get_y(), opp)) {
             return m;
         }
     }
 
-    // 3. جرب السنتر (1, 1) لو متاح
     for (const auto& m : moves) {
         if (m.get_x() == 1 && m.get_y() == 1) {
             return m;
         }
     }
 
-    // 4. وإلا خد أول حركة متاحة
-    return moves[0];
+      return moves[0];
 }
 
 InfinityUI::InfinityUI() : bgf::ConsoleUI<char>(3) {}
