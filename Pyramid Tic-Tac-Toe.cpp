@@ -6,7 +6,7 @@ using namespace std;
 
 // ----------------PyramidBoard------------
 
-//ÈÈäì ÇáåÑã æÈÍØ # İì ÇáÇãÇßä Çááì äíäİÚÔ íÊáÚÈ İíåÇ
+
 PyramidBoard::PyramidBoard() : bgf::Board<char>(3, 5, VOID_CELL) {
     for (int x = 0; x < rows; ++x) {
         for (int y = 0; y < columns; ++y) {
@@ -32,9 +32,11 @@ bool PyramidBoard::has_three_in_line(char sym) const {
         {{2, 0}, {2, 1}, {2, 2}},
         {{2, 1}, {2, 2}, {2, 3}},
         {{2, 2}, {2, 3}, {2, 4}},
+        
         // Vertical line
         {{0, 2}, {1, 2}, {2, 2}},
-        // Diagonals
+        
+		// Diagonals
         {{0, 2}, {1, 1}, {2, 0}},
         {{0, 2}, {1, 3}, {2, 4}}
     };
@@ -97,7 +99,7 @@ bool PyramidBoard::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
-//ÈÇÎÏ äÓÎå ßÇãáå ÇÌÑÈ ÚáíåÇ
+//make a copy to test
 unique_ptr<bgf::Board<char>> PyramidBoard::clone() const {
     return make_unique<PyramidBoard>(*this);
 }

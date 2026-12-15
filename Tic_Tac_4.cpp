@@ -23,19 +23,19 @@ bool TicTac4Board::update_board(const bgf::Move<char>& move) {
     int ty = move.get_y();
     char sym = move.get_symbol();
 
-    //⁄·‘« ·Ê »—« «·ÕœÊœ «Ê ›Ï —„“ ›Ï «·„ﬂ«‰ œ«
+    //check out of bounds or if there is already a sump in this position
 	if (!in_bounds(fx, fy) || !in_bounds(tx, ty) ) {
         return false;
     }
-    //·«“„ «··Ï »‰ﬁ· „‰Â« ÌﬂÊ‰ ›ÌÂ« —„“ Ê«··Ï »‰ﬁ· ·ÌÂ«  ﬂÊ‰ ›«÷ÌÂ
+    //src cell must contain sym and target must empty
     if (board[fx][fy] != sym || board[tx][ty] != Blank ) {
         return false;
     }
 
-    //«·„”«›Â «··Ï «ﬁœ— «„‘ÌÂ« ÂÏ ŒÿÊÂ Ê«ÕœÂ »” «›ﬁÏ «Ê —«”Ï
+    //allow movement distance is only one step horizotally or virtaclly
 	int dx = abs(tx - fx);
     int dy = abs(ty - fy);
-    //⁄·‘«‰ « «ﬂœ «‰Â „ Õ—ﬂ‘ »‘ﬂ· ﬁÿ—Ï
+    //ensure that movement not diagonal
 	if( (dx == 1 && dy == 0) || (dx == 0 && dy == 1)){
 		board[tx][ty] = sym;
         board[fx][fy] = Blank;
@@ -70,7 +70,7 @@ bool TicTac4Board::undo_move(const bgf::Move<char>& move) {
 bool TicTac4Board::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
-    //»›Õ’ «·’›Ê› Ê«·«⁄ﬂœÂ
+    //check rows and columns
 	for (int i = 0; i < 4; ++i) {
     	for(int j = 0 ; j <= 1 ; ++j){
     		if ((board[i][j] == s && board[i][j+1] == s && board[i][j+2] == s)) {
@@ -87,7 +87,7 @@ bool TicTac4Board::is_win(const bgf::Player<char>& player) const {
         }
     }
     
-    //›Õ’ «·«ﬁÿ«— \ 
+    //check diadonal \ 
     for(int i = 0 ; i <=1 ; ++i){
     	for(int j = 0 ; j <=1 ; ++j){
     		if(board[i][j] == s && board[i+1][j+1] == s && board[i+2][j+2] == s){
@@ -96,7 +96,7 @@ bool TicTac4Board::is_win(const bgf::Player<char>& player) const {
 		}
 	}
 	
-	//›Õ’ «·«ﬁÿ«— /
+	//check diadonal /
     for(int i = 0 ; i <=1 ; ++i){
     	for(int j = 2 ; j <=3 ; ++j){
     		if(board[i][j] == s && board[i+1][j-1] == s && board[i+2][j-2] == s){
@@ -110,12 +110,12 @@ bool TicTac4Board::is_win(const bgf::Player<char>& player) const {
 }
 
 bool TicTac4Board::is_draw(const bgf::Player<char>& player) const {
-	// Ê ﬂ”» Œ·«’ „›Ì‘  ⁄«œ·
+	//if someone won it is not a draw
 	if(is_win(player)){
 		return false;
 	}
 	
-	//⁄·‘«‰ „ œŒ·‘ ›Ï ·Ê» ·Ê „›Ì‘ Õœ ⁄«Ê“ Ìﬂ”»
+	//prevent infinite loop when no winning
 	int max_move = 50 ;
 	if(n_moves >= max_move){
 		return true;
@@ -124,14 +124,15 @@ bool TicTac4Board::is_draw(const bgf::Player<char>& player) const {
 }
 
 
-//******for AI   »—Ã⁄ ‰”ŒÂ „‰ «·»Ê—œ ⁄·‘«‰ «Ã—» ⁄·ÌÂ« 
-std::unique_ptr<bgf::Board<char>> TicTac4Board::clone() const {
-    return std::make_unique<TicTac4Board>(*this);
+//******for AI   
+//use copy to test mooves
+unique_ptr<bgf::Board<char>> TicTac4Board::clone() const {
+    return make_unique<TicTac4Board>(*this);
 }
 
 //******for ai and random
-std::vector<bgf::Move<char>> TicTac4Board::get_valid_moves(char symbol) const {
-    std::vector<bgf::Move<char>> moves;
+vector<bgf::Move<char>> TicTac4Board::get_valid_moves(char symbol) const {
+    vector<bgf::Move<char>> moves;
     const int dx[4] = {-1, 1, 0, 0};
     const int dy[4] = {0, 0, -1, 1};
 
@@ -207,11 +208,11 @@ public:
     TicTac4AIPlayer(std::string name, char symbol, int depth = 4)
         : bgf::Player<char>(name, symbol, bgf::PlayerType::AI), max_depth(depth) {}
 
-    std::optional<bgf::Move<char>> choose_move() override {
+    optional<bgf::Move<char>> choose_move() override {
         const bgf::Board<char>* const_b = get_board_ptr();
         if (!const_b) return std::nullopt;
 
-        //»⁄„· ‰”ŒÂ «Ã—» ⁄·ÌÂ«
+        //create copy
         auto sim_board = const_b->clone();
         if (!sim_board) return std::nullopt;
 
@@ -248,7 +249,7 @@ TicTac4ConsoleUI::TicTac4ConsoleUI() : bgf::ConsoleUI<char>(4){
 array<shared_ptr<bgf::Player<char> , 2>> TicTac4ConsoleUI::setup_players(){
 	auto create_player = [this](string& label, char symbol) -> shared_ptr<Player<char>>{
 	    
-	    string name = prompt_player_name(label); // œ«·Â „”«⁄œÂ „ÊÃÊœÂ ›Ï «·ﬂÊ‰”Ê· ÌÊ «Ï
+	    string name = prompt_player_name(label); // it is a fn in console ui
         bgf::PlayerType type = prompt_player_type(label);
 
 	    switch (type) {
