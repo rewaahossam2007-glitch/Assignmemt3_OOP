@@ -1,0 +1,44 @@
+#ifndef TIC_TAC_TOE_5x5_H
+#define TIC_TAC_TOE_5x5_H
+
+#include "BoardGame_Framework.h"
+#include <array>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+class FiveByFiveBoard : public bgf::Board<char> {
+private:
+    int count_three_in_a_row(char sym) const;
+
+public:
+    FiveByFiveBoard();
+
+    bool update_board(const bgf::Move<char>& move) override;
+    bool is_win(const bgf::Player<char>& player) const override;
+    bool is_draw(const bgf::Player<char>& player) const override;
+    std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
+
+class FiveByFiveSmartAI : public bgf::Player<char> {
+private:
+    char opp_sym() const { return (symbol == 'X') ? 'O' : 'X'; }
+    int heuristic(const std::vector<std::vector<char>>& b) const;
+
+public:
+    FiveByFiveSmartAI(std::string name, char sym)
+        : bgf::Player<char>(name, sym, bgf::PlayerType::AI) {}
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
+class FiveByFiveConsoleUI : public bgf::ConsoleUI<char> {
+public:
+    FiveByFiveConsoleUI();
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
+};
+
+#endif

@@ -57,5 +57,3 @@ private:
                 bool maximizing, char ai_symbol, char current_symbol) const;
     int evaluate(const SUS_Board& board, char ai_symbol) const;
 };
-
-
